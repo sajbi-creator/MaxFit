@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MaxFit – Tvůj výživový asistent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- SIDEBAR NAV -->
+  <aside class="sidebar">
+    <div class="logo">
+      <span class="logo-icon">🥦</span>
+      <span class="logo-text">MaxFit</span>
+    </div>
+    <nav class="nav">
+      <a href="#" class="nav-item active" data-page="denik">
+        <span class="nav-icon">📓</span> Deník
+      </a>
+      <a href="#" class="nav-item" data-page="databaze">
+        <span class="nav-icon">🗃️</span> Databáze jídel
+      </a>
+      <a href="#" class="nav-item" data-page="chatbot">
+        <span class="nav-icon">🤖</span> Asistent
+      </a>
+      <a href="#" class="nav-item" data-page="profil">
+        <span class="nav-icon">👤</span> Profil
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="daily-summary">
+        <div class="summary-label">Dnešní příjem</div>
+        <div class="summary-kcal"><span id="sidebar-kcal">0</span> kcal</div>
+        <div class="summary-bar">
+          <div class="summary-bar-fill" id="sidebar-bar"></div>
+        </div>
+        <div class="summary-goal">Cíl: <span id="sidebar-goal">2000</span> kcal</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <!-- ===== DENÍK PAGE ===== -->
+    <section class="page active" id="page-denik">
+      <div class="page-header">
+        <div>
+          <h1>Denní příjem</h1>
+          <p class="page-subtitle" id="denik-date"></p>
+        </div>
+        <button class="btn-primary" id="open-add-modal">+ Přidat jídlo</button>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-value" id="stat-kcal">0</div>
+          <div class="stat-label">Kalorií (kcal)</div>
+          <div class="stat-bar"><div class="stat-bar-fill green" id="bar-kcal"></div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-protein">0 g</div>
+          <div class="stat-label">Bílkoviny</div>
+          <div class="stat-bar"><div class="stat-bar-fill blue" id="bar-protein"></div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-carbs">0 g</div>
+          <div class="stat-label">Sacharidy</div>
+          <div class="stat-bar"><div class="stat-bar-fill orange" id="bar-carbs"></div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-fat">0 g</div>
+          <div class="stat-label">Tuky</div>
+          <div class="stat-bar"><div class="stat-bar-fill red" id="bar-fat"></div></div>
+        </div>
+      </div>
+
+      <div class="meals-section">
+        <div class="meal-group" id="group-snidane">
+          <div class="meal-group-header">
+            <span>🌅 Snídaně</span>
+            <span class="meal-group-kcal" id="kcal-snidane">0 kcal</span>
+          </div>
+          <div class="meal-list" id="list-snidane"></div>
+        </div>
+        <div class="meal-group" id="group-obed">
+          <div class="meal-group-header">
+            <span>☀️ Oběd</span>
+            <span class="meal-group-kcal" id="kcal-obed">0 kcal</span>
+          </div>
+          <div class="meal-list" id="list-obed"></div>
+        </div>
+        <div class="meal-group" id="group-vecere">
+          <div class="meal-group-header">
+            <span>🌙 Večeře</span>
+            <span class="meal-group-kcal" id="kcal-vecere">0 kcal</span>
+          </div>
+          <div class="meal-list" id="list-vecere"></div>
+        </div>
+        <div class="meal-group" id="group-svacina">
+          <div class="meal-group-header">
+            <span>🍎 Svačina</span>
+            <span class="meal-group-kcal" id="kcal-svacina">0 kcal</span>
+          </div>
+          <div class="meal-list" id="list-svacina"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== DATABÁZE PAGE ===== -->
+    <section class="page" id="page-databaze">
+      <div class="page-header">
+        <div>
+          <h1>Databáze jídel</h1>
+          <p class="page-subtitle">Spravuj svou knihovnu potravin</p>
+        </div>
+        <button class="btn-primary" id="open-add-food-modal">+ Přidat potravinu</button>
+      </div>
+
+      <div class="search-bar">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="food-search" placeholder="Hledat potravinu..." />
+      </div>
+
+      <div class="food-grid" id="food-grid"></div>
+    </section>
+
+    <!-- ===== CHATBOT PAGE ===== -->
+    <section class="page" id="page-chatbot">
+      <div class="page-header">
+        <div>
+          <h1>Výživový asistent</h1>
+          <p class="page-subtitle">Zeptej se na cokoliv ohledně jídla a výživy</p>
+        </div>
+        <div class="api-key-section">
+          <input type="password" id="api-key-input" placeholder="Anthropic API klíč..." />
+          <button class="btn-secondary" id="save-api-key">Uložit</button>
+        </div>
+      </div>
+
+      <div class="chat-container">
+        <div class="chat-messages" id="chat-messages">
+          <div class="chat-message bot">
+            <div class="chat-avatar">🥦</div>
+            <div class="chat-bubble">
+              Ahoj! Jsem tvůj výživový asistent. Mám přístup k tvé databázi jídel a dnešnímu příjmu. Pomůžu ti s výběrem jídla, sestavením jídelníčku nebo odpovím na otázky o výživě. Čím mohu pomoci?
+            </div>
+          </div>
+        </div>
+        <div class="chat-input-row">
+          <input type="text" id="chat-input" placeholder="Napiš zprávu..." />
+          <button class="btn-send" id="chat-send">➤</button>
+        </div>
+        <p class="chat-hint">Tip: Vlož svůj Anthropic API klíč výše pro aktivaci chatbota.</p>
+      </div>
+    </section>
+
+    <!-- ===== PROFIL PAGE ===== -->
+    <section class="page" id="page-profil">
+      <div class="page-header">
+        <div>
+          <h1>Profil & Cíle</h1>
+          <p class="page-subtitle">Nastav své osobní cíle</p>
+        </div>
+      </div>
+
+      <div class="profile-form">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Jméno</label>
+            <input type="text" id="prof-name" placeholder="Tvoje jméno" />
+          </div>
+          <div class="form-group">
+            <label>Věk</label>
+            <input type="number" id="prof-age" placeholder="25" />
+          </div>
+          <div class="form-group">
+            <label>Výška (cm)</label>
+            <input type="number" id="prof-height" placeholder="175" />
+          </div>
+          <div class="form-group">
+            <label>Váha (kg)</label>
+            <input type="number" id="prof-weight" placeholder="70" />
+          </div>
+          <div class="form-group">
+            <label>Cíl</label>
+            <select id="prof-goal">
+              <option value="hubnout">Hubnout</option>
+              <option value="udrzovat">Udržovat váhu</option>
+              <option value="nabírat">Nabírat svalovou hmotu</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Denní cíl kalorií (kcal)</label>
+            <input type="number" id="prof-kcal-goal" placeholder="2000" />
+          </div>
+          <div class="form-group">
+            <label>Cíl bílkovin (g)</label>
+            <input type="number" id="prof-protein-goal" placeholder="150" />
+          </div>
+          <div class="form-group">
+            <label>Cíl sacharidů (g)</label>
+            <input type="number" id="prof-carbs-goal" placeholder="250" />
+          </div>
+          <div class="form-group">
+            <label>Cíl tuků (g)</label>
+            <input type="number" id="prof-fat-goal" placeholder="70" />
+          </div>
+        </div>
+        <button class="btn-primary" id="save-profile">Uložit profil</button>
+        <p class="save-notice" id="profile-saved" style="display:none">✅ Uloženo!</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL: Přidat záznam do deníku -->
+  <div class="modal-overlay" id="modal-add" style="display:none">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Přidat jídlo do deníku</h2>
+        <button class="modal-close" id="close-add-modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Typ jídla</label>
+          <select id="add-meal-type">
+            <option value="snidane">Snídaně</option>
+            <option value="obed">Oběd</option>
+            <option value="vecere">Večeře</option>
+            <option value="svacina">Svačina</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Vybrat potravinu</label>
+          <input type="text" id="add-food-search" placeholder="Hledat..." />
+          <div class="food-dropdown" id="food-dropdown"></div>
+        </div>
+        <div id="selected-food-info" style="display:none">
+          <div class="selected-food-card">
+            <div class="selected-food-name" id="sel-name"></div>
+            <div class="selected-food-macros" id="sel-macros"></div>
+          </div>
+          <div class="form-group">
+            <label>Množství (g)</label>
+            <input type="number" id="add-amount" value="100" min="1" />
+          </div>
+          <div class="calculated-macros" id="calc-macros"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="cancel-add-modal">Zrušit</button>
+        <button class="btn-primary" id="confirm-add-meal">Přidat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Přidat novou potravinu do databáze -->
+  <div class="modal-overlay" id="modal-add-food" style="display:none">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Přidat potravinu</h2>
+        <button class="modal-close" id="close-add-food-modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Název potraviny *</label>
+          <input type="text" id="new-food-name" placeholder="např. Kuřecí prsa" />
+        </div>
+        <div class="form-group">
+          <label>Kategorie</label>
+          <select id="new-food-category">
+            <option value="maso">🥩 Maso & ryby</option>
+            <option value="mlecne">🧀 Mléčné výrobky</option>
+            <option value="obilniny">🌾 Obiloviny & luštěniny</option>
+            <option value="zelenina">🥦 Zelenina</option>
+            <option value="ovoce">🍎 Ovoce</option>
+            <option value="tuky">🥑 Tuky & oleje</option>
+            <option value="napoje">🥤 Nápoje</option>
+            <option value="ostatni">🍽️ Ostatní</option>
+          </select>
+        </div>
+        <p class="form-note">Hodnoty na 100 g potraviny:</p>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Kalorie (kcal) *</label>
+            <input type="number" id="new-food-kcal" placeholder="0" min="0" />
+          </div>
+          <div class="form-group">
+            <label>Bílkoviny (g) *</label>
+            <input type="number" id="new-food-protein" placeholder="0" min="0" step="0.1" />
+          </div>
+          <div class="form-group">
+            <label>Sacharidy (g) *</label>
+            <input type="number" id="new-food-carbs" placeholder="0" min="0" step="0.1" />
+          </div>
+          <div class="form-group">
+            <label>Tuky (g) *</label>
+            <input type="number" id="new-food-fat" placeholder="0" min="0" step="0.1" />
+          </div>
+          <div class="form-group">
+            <label>Vláknina (g)</label>
+            <input type="number" id="new-food-fiber" placeholder="0" min="0" step="0.1" />
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="cancel-add-food">Zrušit</button>
+        <button class="btn-primary" id="confirm-add-food">Přidat potravinu</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/chatbot.js"></script>
+</body>
+</html>
